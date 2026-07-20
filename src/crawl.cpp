@@ -1,0 +1,43 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include "../lib/curl.hpp"
+#include <iostream>
+#include <set>
+#include <vector>
+#include "../lib/helper.hpp"
+#include "../lib/base64.hpp"
+#include "../lib/serializer.hpp"
+#include "../lib/crawl.hpp"
+#include "../lib/transmitter.hpp"
+#include "../lib/url.hpp"
+int crawlerInstance::crawl(const char *url, Transmitter &transmitter)
+{
+
+    Url::URL site = Url::parseURL(url);
+
+    // std::string domain = stripDomain(argv[i]);
+    Helper::createWebDir(site.domain);
+    Curl::responseCurl data = Curl::fetch(url);
+    std::cout << GREEN << CRAWL << "id: " << crawler_id << " status: " << data.http_status << " content type: " << data.content_type << " time: " << data.latency << std::endl;
+    std::string filename = base64::encode(site.path) + ".html";
+    std::string path = crawler_id + "/" + site.domain;
+    Helper::writeHtml(data.content, path, filename);
+
+    Data tosend = {
+        data,
+        site,
+        crawler_id};
+    // serialize(tosend);
+    transmitter.sendData(tosend);
+
+    std::vector<std::string> links = Url::extractLinks(data.content);
+    std::set<std::string> de_duped(links.begin(), links.end());
+    std::vector<std::string> de_links(de_duped.begin(), de_duped.end());
+    for (int i = 0; i < de_links.size(); i++)
+    {
+        std::cout << GREEN << CRAWL << YELLOW << i << RESET << " " << de_links[i] << "\n";
+    }
+
+    return 0;
+}
