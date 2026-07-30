@@ -11,10 +11,12 @@
 #define BLUE "\033[34m"
 #define YELLOW "\033[33m"
 #define CYAN "\033[36m"
+#define MAGENTA "\033[35m"
 // component definitions
-#define CURL "[CURL] " RESET
-#define CRAWL "[CRAWL] " RESET
+#define FETCH "[CURL]    " RESET
+#define CRAWL "[CRAWL]    " RESET
 #define NETWORK "[NETWORK] " RESET
+#define ENTRY "[ENTRY]   " RESET
 
 namespace Helper
 {

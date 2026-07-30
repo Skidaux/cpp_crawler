@@ -5,6 +5,8 @@ class crawlerInstance
 {
 public:
     std::string crawler_id;
-
+    long int max_crawls;
+    long int crawls;
+    bool inboundOnly;
     int crawl(const char *url, Transmitter &transmitter);
 };

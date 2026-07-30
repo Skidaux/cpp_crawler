@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <iostream>
 #include <string>
-
+#include "../lib/helper.hpp"
 size_t write_callback(void *contents, size_t size, size_t nmemb, void *userp)
 {
     ((std::string *)userp)->append((char *)contents, size * nmemb);
@@ -11,24 +11,42 @@ size_t write_callback(void *contents, size_t size, size_t nmemb, void *userp)
 }
 namespace Curl
 {
-    struct Setup
-    {
-    };
+
     struct responseCurl
     {
         std::string content;
         std::string content_type;
+        std::string e_url;
         long http_status;
         double latency;
     };
+    CURL *curl = nullptr;
 
-    responseCurl fetch(const char *url)
+    int initialize()
     {
-        CURL *curl = curl_easy_init();
+
+        curl = curl_easy_init();
         if (!curl)
         {
-            fprintf(stderr, "init failed\n");
+            std::cerr << RED << FETCH << "Failed to initialize CURL\n";
+            return 1;
         }
+        std::cout << GREEN << FETCH << "Initialized CURL\n";
+        return 0;
+    }
+    int close()
+    {
+        curl_easy_cleanup(curl);
+        std::cout << GREEN << FETCH << "Cleaned CURL\n";
+        return 0;
+    }
+    responseCurl fetch(const char *url)
+    {
+        // CURL *curl = curl_easy_init();
+        // if (!curl)
+        // {
+        //     fprintf(stderr, "init failed\n");
+        // }
 
         responseCurl data;
 
@@ -44,13 +62,14 @@ namespace Curl
         }
 
         char *raw_type;
+
+        // curl_easy_getinfo(curl, CURLINFO_CAPATH, &data.e_url);
         curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &data.http_status);
         curl_easy_getinfo(curl, CURLINFO_CONTENT_TYPE, &raw_type);
         curl_easy_getinfo(curl, CURLINFO_TOTAL_TIME, &data.latency);
         data.content_type = raw_type;
-
-        curl_easy_cleanup(curl);
-
+        // std::cout << &data.url << "\n"
+        //           << std::endl;
         return data;
     }
 }

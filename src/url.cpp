@@ -1,15 +1,9 @@
 #include <iostream>
 #include <regex>
 #include <string>
+#include "../lib/url.hpp"
 namespace Url
 {
-    struct URL
-    {
-        std::string protocol;
-        std::string domain;
-        std::string path;
-        std::string query;
-    };
     std::vector<std::string> extractLinks(const std::string &html)
     {
         std::vector<std::string> results;
@@ -44,7 +38,7 @@ namespace Url
     {
         URL parts;
         std::regex pattern(
-            R"(<a\s+[^>]*href\s*=\s*(?:[\"']([^\"']*)[\"']|([^\s>]+))[^>]*>)",
+            R"(^(https?)://([^/?#]+)([^?#]*)(?:\?(.*))?$)",
             std::regex::icase);
 
         std::smatch match;
