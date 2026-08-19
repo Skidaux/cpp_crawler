@@ -1,24 +1,27 @@
 #include <fstream>
+#include <sstream>
 #include <thread>
 #include <atomic>
 #include <chrono>
 #include <functional>
 #include <unistd.h>
 
-struct Metrics {
+struct Metrics
+{
 
-    struct CpuTimes {
+    struct CpuTimes
+    {
         long long idle = 0;
         long long total = 0;
     };
 
-    private:
-        std::atomic<bool> running_{false};
-        std::atomic<long long> mem_usage_{0};
-        std::atomic<double> cpu_usage_{0};
-        std::thread worker_;
-        std::function<void(long long, double)> on_sample_;
-        CpuTimes prev_cpu_;
+private:
+    std::atomic<bool> running_{false};
+    std::atomic<long long> mem_usage_{0};
+    std::atomic<double> cpu_usage_{0};
+    std::thread worker_;
+    std::function<void(long long, double)> on_sample_;
+    CpuTimes prev_cpu_;
 
     inline long long readMemory()
     {
@@ -34,8 +37,8 @@ struct Metrics {
 
     // ---- cpu ----
 
-
-    inline CpuTimes readCpuTimes() {
+    inline CpuTimes readCpuTimes()
+    {
         std::ifstream stat("/proc/stat");
         std::string line;
         std::getline(stat, line); // first line: aggregate "cpu ..."
@@ -50,17 +53,19 @@ struct Metrics {
         long long idle_time = idle + iowait;
         long long total_time = user + nice + system + idle + iowait + irq + softirq + steal;
 
-        return { idle_time, total_time };
+        return {idle_time, total_time};
     }
 
-    inline double readCpu() {
+    inline double readCpu()
+    {
         CpuTimes current = readCpuTimes();
 
         long long delta_idle = current.idle - prev_cpu_.idle;
         long long delta_total = current.total - prev_cpu_.total;
 
         double usage = 0.0;
-        if (delta_total > 0) {
+        if (delta_total > 0)
+        {
             usage = (1.0 - (double)delta_idle / (double)delta_total) * 100.0;
         }
 
@@ -68,9 +73,11 @@ struct Metrics {
         return usage;
     }
 
-    void start(std::chrono::milliseconds interval = std::chrono::milliseconds(400)) {
+    void start(std::chrono::milliseconds interval = std::chrono::milliseconds(400))
+    {
         running_ = true;
-        worker_ = std::thread([this, interval] {
+        worker_ = std::thread([this, interval]
+                              {
             while (running_) {
                 mem_usage_.store(readMemory(), std::memory_order_relaxed);
                 cpu_usage_.store(readCpu(), std::memory_order_relaxed);
@@ -79,16 +86,18 @@ struct Metrics {
                     on_sample_(mem_usage_.load(std::memory_order_relaxed), cpu_usage_.load(std::memory_order_relaxed));
                 }
                 std::this_thread::sleep_for(interval);
-            }
-        });
+            } });
     };
 
-    void stop() {
+    void stop()
+    {
         running_ = false;
-        if (worker_.joinable()) worker_.join();
+        if (worker_.joinable())
+            worker_.join();
     };
 
-    void onSample(std::function<void(long long, double)> cb) {
+    void onSample(std::function<void(long long, double)> cb)
+    {
         on_sample_ = std::move(cb);
     }
 
