@@ -8,5 +8,6 @@ public:
     long int max_crawls;
     long int crawls;
     bool inboundOnly;
+    bool webInit;
     int crawl(const char *url, Transmitter &transmitter);
 };

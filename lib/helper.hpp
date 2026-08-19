@@ -4,6 +4,9 @@
 #include <string>
 #include <random>
 
+class crawlerInstance;
+struct Transmitter;
+
 // Color definitions
 #define RESET "\033[0m"
 #define RED "\033[31m"
@@ -14,7 +17,7 @@
 #define MAGENTA "\033[35m"
 // component definitions
 #define FETCH "[CURL]    " RESET
-#define CRAWL "[CRAWL]    " RESET
+#define CRAWL "[CRAWL]   " RESET
 #define NETWORK "[NETWORK] " RESET
 #define ENTRY "[ENTRY]   " RESET
 
@@ -25,4 +28,6 @@ namespace Helper
     int writeHtml(std::string data, std::string path, std::string name);
 
     std::string rng_str(std::size_t length);
+    int readConf(Transmitter &transmitter, crawlerInstance &Crawler);
+    int argsParse(int argc, char *argv[], Transmitter &transmitter, crawlerInstance &Crawler);
 }

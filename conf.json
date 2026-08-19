@@ -1,0 +1,7 @@
+{
+  "id": "Json",
+  "crawls": 0,
+  "maxCrawls": 1,
+  "network": false,
+  "outbound": false
+}

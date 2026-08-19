@@ -50,6 +50,7 @@ struct Transmitter
 
     int sendData(Data data)
     {
+        if (isRunning) {
         std::vector<uint8_t> tx_packet = serializeData(data);
         ssize_t bytes_sent = send(sock_fd, tx_packet.data(), tx_packet.size(), 0);
 
@@ -60,6 +61,7 @@ struct Transmitter
         else
         {
             std::cout << GREEN << NETWORK << "Successfully sent " << bytes_sent << " raw bytes over TCP.\n";
+        }
         }
         return 0;
     }
@@ -106,6 +108,7 @@ struct Transmitter
     }
     int closeConnection()
     {
+        if (isRunning == true) {
         isRunning = false;
         close(sock_fd);
         if (listener_thread.joinable())
@@ -113,6 +116,7 @@ struct Transmitter
             listener_thread.join();
         }
         std::cout << GREEN << NETWORK << "Connection closed" << std::endl;
+        }
 
         return 0;
     }
