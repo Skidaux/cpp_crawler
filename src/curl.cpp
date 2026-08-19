@@ -58,7 +58,7 @@ namespace Curl
 
         if (result != CURLE_OK)
         {
-            fprintf(stderr, "Download problem: %s\n", curl_easy_strerror(result));
+            std::cerr << RED << FETCH << "Download problem: " << curl_easy_strerror(result) << std::endl;
         }
 
         char *raw_type;
