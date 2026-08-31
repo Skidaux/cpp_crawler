@@ -11,10 +11,13 @@
 #include "../lib/crawl.hpp"
 #include "../lib/transmitter.hpp"
 #include "../lib/url.hpp"
+#include "../lib/store.hpp"
 
-int crawlerInstance::crawl(const char *url, Transmitter &transmitter)
+int crawlerInstance::crawl(const char *url, Transmitter &transmitter, Store &database)
 {
-
+    if (database.id != crawler_id) {
+        database.intializeDB(crawler_id);
+    }
     Url::URL site = Url::parseURL(url);
 
     // std::string domain = stripDomain(argv[i]);
@@ -46,7 +49,7 @@ int crawlerInstance::crawl(const char *url, Transmitter &transmitter)
         std::string new_url = site.protocol + "://" + site.domain + de_links[crawls];
         std::cout << GREEN << CRAWL << "Crawling: " << new_url << "\n";
 
-        crawl(new_url.c_str(), transmitter);
+        crawl(new_url.c_str(), transmitter, database);
     }
 
     return 0;

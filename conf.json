@@ -1,7 +1,8 @@
 {
-  "id": "Json",
+  "id": "hell",
   "crawls": 0,
   "maxCrawls": 1,
   "network": false,
-  "outbound": false
+  "outbound": false,
+  "database": true
 }

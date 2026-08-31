@@ -11,23 +11,26 @@
 #include <string>
 #include <nlohmann/json.hpp>
 #include <fstream>
-
+#include "../lib/store.hpp"
 // struct Conf {
 
 // };
 
-int Helper::argsParse(int argc, char *argv[], Transmitter &transmitter, crawlerInstance &Crawler) {
+int Helper::argsParse(int argc, char *argv[], Transmitter &transmitter, crawlerInstance &Crawler, Store &database) {
         // int flags = 0;
         // int inputs = 0;
         if (argc == 1) return 1;
         std::cout << MAGENTA << ENTRY << YELLOW << argc << RESET << " aguments" << "\n";
         for (int i = 0; i < argc; i++) {
-            if (std::strcmp(argv[i], "-n") == 0) {
+            if (std::strcmp(argv[i], "-net") == 0) {
 
                 if (transmitter.initializeConnection("127.0.0.1", 8080) == 0) {
                     transmitter.startListening();
                     // std::cout << GREEN << "In\n";
                 } 
+            }
+            if (std::strcmp(argv[i], "-db") == 0) {
+                database.active = true;
             }
             if (std::strcmp(argv[i], "-out") == 0) {
                 Crawler.inboundOnly = false;
@@ -55,7 +58,7 @@ int Helper::argsParse(int argc, char *argv[], Transmitter &transmitter, crawlerI
                     
                     
                     // std::cout << "count " << i << " Argument " << argv[i] << " amount " << argc << "\n";
-                    Crawler.crawl(argv[i], transmitter);
+                    Crawler.crawl(argv[i], transmitter, database);
                     i++;
                 }
             }
@@ -64,7 +67,7 @@ int Helper::argsParse(int argc, char *argv[], Transmitter &transmitter, crawlerI
         
     }
 
-int Helper::readConf(Transmitter &transmitter, crawlerInstance &Crawler) {
+int Helper::readConf(Transmitter &transmitter, crawlerInstance &Crawler, Store &database) {
     try {
         std::ifstream file("conf.json");
         nlohmann::json data = nlohmann::json::parse(file);
@@ -74,6 +77,7 @@ int Helper::readConf(Transmitter &transmitter, crawlerInstance &Crawler) {
         Crawler.max_crawls = data["maxCrawls"].get<int>();
         if (data["network"].get<bool>()) transmitter.initializeConnection("127.0.0.1", 8080);
         if (data["outbound"].get<bool>()) Crawler.inboundOnly = false;
+        if (data["database"].get<bool>()) database.active = true;
         // std::cout << data["network"].get<bool>(), "\n";
 
     }

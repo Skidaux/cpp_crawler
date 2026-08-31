@@ -14,7 +14,7 @@ if(NOT TARGET SQLite3::SQLite3)
     )
 endif()
 
-add_executable(${PROJECT_NAME} main.cpp src/curl.cpp src/helper.cpp src/url.cpp src/crawl.cpp src/transmitter.cpp src/args.cpp)
+add_executable(${PROJECT_NAME} main.cpp src/curl.cpp src/helper.cpp src/url.cpp src/crawl.cpp src/transmitter.cpp src/args.cpp src/store.cpp)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
   CURL::libcurl

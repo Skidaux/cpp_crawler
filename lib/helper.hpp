@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string>
 #include <random>
+#include "store.hpp"
 
 class crawlerInstance;
 struct Transmitter;
@@ -20,6 +21,7 @@ struct Transmitter;
 #define CRAWL "[CRAWL]   " RESET
 #define NETWORK "[NETWORK] " RESET
 #define ENTRY "[ENTRY]   " RESET
+#define STORE "[DB]      " RESET
 
 namespace Helper
 {
@@ -28,6 +30,6 @@ namespace Helper
     int writeHtml(std::string data, std::string path, std::string name);
 
     std::string rng_str(std::size_t length);
-    int readConf(Transmitter &transmitter, crawlerInstance &Crawler);
-    int argsParse(int argc, char *argv[], Transmitter &transmitter, crawlerInstance &Crawler);
+    int readConf(Transmitter &transmitter, crawlerInstance &Crawler, Store &database);
+    int argsParse(int argc, char *argv[], Transmitter &transmitter, crawlerInstance &Crawler, Store &db);
 }

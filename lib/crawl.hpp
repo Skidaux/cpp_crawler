@@ -9,5 +9,5 @@ public:
     long int crawls;
     bool inboundOnly;
     bool webInit;
-    int crawl(const char *url, Transmitter &transmitter);
+    int crawl(const char *url, Transmitter &transmitter, Store &database);
 };

@@ -6,9 +6,12 @@
 #include <unistd.h>
 #include "lib/helper.hpp"
 #include "lib/metrics.hpp"
+#include "lib/store.hpp"
 
 int main(int argc, char *argv[])
 {
+    //structs and classes initialisation
+    Store database;
     Transmitter transmitter;
     crawlerInstance Crawler;
     
@@ -23,8 +26,8 @@ int main(int argc, char *argv[])
     // transmitter.initializeConnection("127.0.0.1", 8080);
     Curl::initialize();
 
-    if(Helper::argsParse(argc, argv, transmitter, Crawler)) {
-        Helper::readConf(transmitter, Crawler);
+    if(Helper::argsParse(argc, argv, transmitter, Crawler, database)) {
+        Helper::readConf(transmitter, Crawler, database);
     };
 
     // if a website has been provided in the flags or conf exec this
@@ -33,7 +36,7 @@ int main(int argc, char *argv[])
         std::cout << MAGENTA << ENTRY << "Enter URL: ";
         std::getline(std::cin, url);
 
-        Crawler.crawl(url.c_str(), transmitter);
+        Crawler.crawl(url.c_str(), transmitter, database);
 
         
     }
