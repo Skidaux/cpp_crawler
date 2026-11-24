@@ -13,11 +13,14 @@
 #include "../lib/url.hpp"
 #include "../lib/store.hpp"
 
-int crawlerInstance::crawl(const char *url, Transmitter &transmitter, Store &database)
+crawlerInstance::crawlerInstance(
+    Transmitter &transmitter, Store &database)
+    : transmitter(transmitter), database(database)
 {
-    if (database.id != crawler_id) {
-        database.intializeDB(crawler_id);
-    }
+}
+
+int crawlerInstance::crawl(const char *url)
+{
     Url::URL site = Url::parseURL(url);
 
     // std::string domain = stripDomain(argv[i]);
@@ -34,13 +37,21 @@ int crawlerInstance::crawl(const char *url, Transmitter &transmitter, Store &dat
         crawler_id};
     // serialize(tosend);
     transmitter.sendData(tosend);
-    // std::cout << data.e_url;
+    // std::cout << data.e_url;`
     std::vector<std::string> links = Url::extractLinks(data.content);
     std::set<std::string> de_duped(links.begin(), links.end());
     std::vector<std::string> de_links(de_duped.begin(), de_duped.end());
     for (int i = 0; i < de_links.size(); i++)
     {
         std::cout << GREEN << CRAWL << YELLOW << i << RESET << " " << de_links[i] << "\n";
+        if (de_links[i][0] == '/')
+        {
+            enqueue((site.protocol + site.domain + de_links[i]));
+        }
+        else
+        {
+            enqueue(de_links[i]);
+        }
     }
     crawls++;
     if (crawls < max_crawls)
@@ -48,9 +59,19 @@ int crawlerInstance::crawl(const char *url, Transmitter &transmitter, Store &dat
         sleep(2);
         std::string new_url = site.protocol + "://" + site.domain + de_links[crawls];
         std::cout << GREEN << CRAWL << "Crawling: " << new_url << "\n";
-
-        crawl(new_url.c_str(), transmitter, database);
     }
-
+    dequeue();
     return 0;
+}
+
+void crawlerInstance::enqueue(std::string url)
+{
+    Queue.push_back(url);
+    std::cout << GREEN << CRAWL << "Crawling: " << url << "\n";
+    crawl(Queue.front().c_str());
+}
+
+void crawlerInstance::dequeue()
+{
+    Queue.pop_back();
 }

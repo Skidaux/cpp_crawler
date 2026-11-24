@@ -21,3 +21,6 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
   SQLite3::SQLite3
   nlohmann_json::nlohmann_json
 )
+
+target_compile_options(${PROJECT_NAME} PRIVATE -fsanitize=address)
+target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address)
