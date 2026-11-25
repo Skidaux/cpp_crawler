@@ -42,5 +42,6 @@ int main(int argc, char *argv[])
 
     transmitter.closeConnection();
     Curl::close();
+    database.closeDB();
     return 0;
 }
