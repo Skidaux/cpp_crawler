@@ -46,6 +46,22 @@ int Store::intializeDB(std::string id)
     return 0;
 };
 
+bool Store::exists(std::string url)
+{
+    sqlite3_stmt *stmt = nullptr;
+    const char *sql = "SELECT 1 FROM Sites WHERE Url = ? LIMIT 1;";
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        std::cerr << RED << STORE << "Prepare failed: " << sqlite3_errmsg(db) << "\n";
+        return false;
+    };
+
+    sqlite3_bind_text(stmt, 1, url.c_str(), static_cast<int>(url.size()), SQLITE_STATIC);
+    bool isMatch = (sqlite3_step(stmt) == SQLITE_ROW);
+    sqlite3_finalize(stmt);
+    return isMatch;
+}
+
 void Store::closeDB()
 {
     sqlite3_close(db);

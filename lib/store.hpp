@@ -10,5 +10,7 @@ public:
     bool active = false;
     std::string id;
     sqlite3 *db;
+    bool insert(std::string url);
+    bool exists(std::string url);
     char *err_msg = 0;
 };
