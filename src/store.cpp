@@ -31,7 +31,7 @@ int Store::intializeDB(std::string id)
         std::cerr << RED << STORE << "Cannot open database: " << sqlite3_errmsg(db) << "\n";
         return 1;
     }
-    const char *sql = "CREATE TABLE IF NOT EXISTS Sites(Url TEXT, count INT);";
+    const char *sql = "CREATE TABLE IF NOT EXISTS Sites(Url TEXT PRIMARY KEY, count INT NOT NULL);";
     if (sqlite3_exec(db, sql, 0, 0, &err_msg) != SQLITE_OK)
     {
         std::cerr << RED << STORE << "SQL Error: " << err_msg << "\n";
@@ -60,6 +60,30 @@ bool Store::exists(std::string url)
     bool isMatch = (sqlite3_step(stmt) == SQLITE_ROW);
     sqlite3_finalize(stmt);
     return isMatch;
+}
+
+bool Store::insert(std::string url)
+{
+    sqlite3_stmt *stmt = nullptr;
+    const char *sql =
+        "INSERT INTO Sites(Url, count) VALUES(?, 1) "
+        "ON CONFLICT(Url) DO UPDATE SET count = count + 1;";
+
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK)
+    {
+        std::cerr << RED << STORE << "Prepare failed: " << sqlite3_errmsg(db) << "\n";
+        return false;
+    }
+
+    sqlite3_bind_text(stmt, 1, url.c_str(), static_cast<int>(url.size()), SQLITE_STATIC);
+    bool ok = (sqlite3_step(stmt) == SQLITE_DONE);
+    if (!ok)
+    {
+
+        std::cerr << RED << STORE << "Insert/Update failed: " << sqlite3_errmsg(db) << "\n";
+        }
+    sqlite3_finalize(stmt);
+    return ok;
 }
 
 void Store::closeDB()

@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 #include "../lib/helper.hpp"
+#include "../lib/curl.hpp"
 size_t write_callback(void *contents, size_t size, size_t nmemb, void *userp)
 {
     ((std::string *)userp)->append((char *)contents, size * nmemb);
@@ -11,15 +12,6 @@ size_t write_callback(void *contents, size_t size, size_t nmemb, void *userp)
 }
 namespace Curl
 {
-
-    struct responseCurl
-    {
-        std::string content;
-        std::string content_type;
-        std::string e_url;
-        long http_status;
-        double latency;
-    };
     CURL *curl = nullptr;
 
     int initialize()
@@ -59,7 +51,11 @@ namespace Curl
         if (result != CURLE_OK)
         {
             std::cerr << RED << FETCH << "Download problem: " << curl_easy_strerror(result) << std::endl;
+            data.content.clear();
+            return data;
         }
+
+        data.success = true;
 
         char *raw_type;
 
@@ -67,7 +63,10 @@ namespace Curl
         curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &data.http_status);
         curl_easy_getinfo(curl, CURLINFO_CONTENT_TYPE, &raw_type);
         curl_easy_getinfo(curl, CURLINFO_TOTAL_TIME, &data.latency);
-        data.content_type = raw_type;
+        if (raw_type != nullptr)
+        {
+            data.content_type = raw_type;
+        }
         // std::cout << &data.url << "\n"
         //           << std::endl;
         return data;

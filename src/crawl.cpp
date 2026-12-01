@@ -22,10 +22,15 @@ crawlerInstance::crawlerInstance(
 int crawlerInstance::crawl(const char *url)
 {
     Url::URL site = Url::parseURL(url);
-
+    // std::cout << url << std::endl;
     // std::string domain = stripDomain(argv[i]);
     // Helper::createWebDir(site.domain);
     Curl::responseCurl data = Curl::fetch(url);
+    if (!data.success)
+    {
+        dequeue();
+        return 1;
+    }
     std::cout << GREEN << CRAWL << "id: " << crawler_id << " status: " << data.http_status << " content type: " << data.content_type << " time: " << data.latency << " domain: " << site.domain << site.path << std::endl;
     std::string filename = base64::encode(site.path) + ".html";
     std::string path = crawler_id + "/" + site.domain;
@@ -44,34 +49,44 @@ int crawlerInstance::crawl(const char *url)
     for (int i = 0; i < de_links.size(); i++)
     {
         std::cout << GREEN << CRAWL << YELLOW << i << RESET << " " << de_links[i] << "\n";
-        if (de_links[i][0] == '/')
+        std::string next_url = de_links[i];
+        if (!de_links[i].empty() && de_links[i][0] == '/')
         {
-            enqueue((site.protocol + site.domain + de_links[i]));
+            next_url = site.protocol + "://" + site.domain + de_links[i];
         }
-        else
+        bool already_seen = database.exists(next_url);
+        database.insert(next_url);
+        if (!already_seen)
         {
-            enqueue(de_links[i]);
+            enqueue(next_url);
         }
     }
     crawls++;
-    if (crawls < max_crawls)
-    {
-        sleep(2);
-        std::string new_url = site.protocol + "://" + site.domain + de_links[crawls];
-        std::cout << GREEN << CRAWL << "Crawling: " << new_url << "\n";
-    }
+    // if (crawls < max_crawls)
+    // {
+    //     sleep(2);
+    //     std::string new_url = site.protocol + "://" + site.domain + de_links[crawls];
+    //     std::cout << GREEN << CRAWL << "Crawling: " << new_url << "\n";
+    // }
     dequeue();
     return 0;
 }
 
 void crawlerInstance::enqueue(std::string url)
 {
+    if (Queue.empty())
+    {
+        database.insert(url);
+    }
     Queue.push_back(url);
     std::cout << GREEN << CRAWL << "Crawling: " << url << "\n";
-    crawl(Queue.front().c_str());
+    crawl(Queue.back().c_str());
 }
 
 void crawlerInstance::dequeue()
 {
-    Queue.pop_back();
+    if (!Queue.empty())
+    {
+        Queue.pop_back();
+    }
 }
