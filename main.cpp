@@ -33,11 +33,19 @@ int main(int argc, char *argv[])
     // if a website has been provided in the flags or conf exec this
     if (!Crawler.webInit)
     {
-        std::string url;
-        std::cout << MAGENTA << ENTRY << "Enter URL: ";
-        std::getline(std::cin, url);
 
-        Crawler.enqueue(url);
+        std::cout << MAGENTA << ENTRY << "Enter URL: ";
+        std::getline(std::cin, Crawler.initial_site);
+
+        Crawler.enqueue(Crawler.initial_site);
+    }
+    else
+    {
+        for (const std::string &url : Crawler.seed_urls)
+        {
+            Crawler.initial_site = url;
+            Crawler.enqueue(url);
+        }
     }
 
     transmitter.closeConnection();

@@ -74,6 +74,12 @@ int crawlerInstance::crawl(const char *url)
 
 void crawlerInstance::enqueue(std::string url)
 {
+    if (inboundOnly && Helper::stripDomain(initial_site) != Helper::stripDomain(url))
+    {
+        std::cout << YELLOW << CRAWL << "Skipping outbound URL: " << url << "\n";
+        return;
+    }
+
     if (Queue.empty())
     {
         database.insert(url);

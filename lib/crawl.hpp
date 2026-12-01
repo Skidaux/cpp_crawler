@@ -11,11 +11,13 @@ private:
 
 public:
     std::string crawler_id;
+    std::string initial_site;
     long int max_crawls;
     long int crawls;
     bool inboundOnly;
     bool webInit;
     std::vector<std::string> Queue;
+    std::vector<std::string> seed_urls;
 
     crawlerInstance(Transmitter &transmitter, Store &database);
 

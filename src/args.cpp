@@ -67,9 +67,7 @@ int Helper::argsParse(int argc, char *argv[], Transmitter &transmitter, crawlerI
             i++;
             while (i < argc)
             {
-
-                // std::cout << "count " << i << " Argument " << argv[i] << " amount " << argc << "\n";
-                Crawler.crawl(argv[i]);
+                Crawler.seed_urls.emplace_back(argv[i]);
                 i++;
             }
         }
